@@ -1,47 +1,42 @@
-# Ethara AI Project Management App
+# Ethara AI
 
-Full-stack project management application built with React, Express, and MongoDB. The app supports authentication, role-based access control, project management, task assignment, and dashboard analytics.
+Ethara AI is a full-stack project management app built with React, Express, and MongoDB. It covers the core workflow for small teams: authentication, role-based access, project tracking, task assignment, and dashboard-level visibility.
 
-Repository:
-`https://github.com/Ronakyadav960/Ethara_AI`
+This repository contains both apps:
 
-## Tech Stack
+- `frontend/` - Vite + React client
+- `backend/` - Express + MongoDB API
 
-- Frontend: React, Tailwind CSS, Axios, React Router, Vite
-- Backend: Node.js, Express.js
-- Database: MongoDB with Mongoose
-- Authentication: bcrypt, JWT
-
-## Features
+## What the app does
 
 - User signup and login
-- JWT-protected APIs
-- Admin and Member roles
-- Project creation and management
-- Team member assignment
-- Task creation, assignment, tracking, and status updates
-- Dashboard task analytics
-- Responsive UI
+- JWT-based authentication
+- Admin and member roles
+- Project creation and member management
+- Task creation, assignment, and status updates
+- Dashboard summary data for active work
 
-## RBAC Summary
+## Tech stack
 
-- Admin can create, update, and delete projects
-- Admin can add and remove project members
-- Admin can create, assign, update, and delete tasks
-- Member can only view projects where tasks are assigned to them
-- Member can only update the status of their own assigned tasks
+- Frontend: React, React Router, Axios, Tailwind CSS, Vite
+- Backend: Node.js, Express
+- Database: MongoDB with Mongoose
+- Auth: JWT + bcrypt
 
-## Project Structure
+## Project structure
 
 ```text
 backend/
+  server.js
   src/
+    app.js
     config/
     controllers/
     middleware/
     models/
     routes/
     utils/
+
 frontend/
   src/
     components/
@@ -50,27 +45,28 @@ frontend/
     services/
 ```
 
-## Local Setup
+## Local setup
 
-### 1. Clone the repo
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Ronakyadav960/Ethara_AI.git
 cd Ethara_AI
 ```
 
-### 2. Backend setup
+### 2. Configure the backend
 
-Create `backend/.env` from [backend/.env.example](backend/.env.example):
+Create `backend/.env` with:
 
 ```env
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/ethara_pm
 JWT_SECRET=replace_with_a_strong_secret
 CLIENT_URL=http://localhost:5173
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
 
-Install and run:
+Install dependencies and run the API:
 
 ```bash
 cd backend
@@ -78,17 +74,27 @@ npm install
 npm run dev
 ```
 
-Backend runs at `http://localhost:5000`.
+Backend default URL:
 
-### 3. Frontend setup
+```text
+http://localhost:5000
+```
 
-Create `frontend/.env` from [frontend/.env.example](frontend/.env.example):
+Health check:
+
+```text
+http://localhost:5000/api/health
+```
+
+### 3. Configure the frontend
+
+Create `frontend/.env` with:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Install and run:
+Install dependencies and run the frontend:
 
 ```bash
 cd frontend
@@ -96,15 +102,23 @@ npm install
 npm run dev
 ```
 
-Frontend runs at `http://localhost:5173`.
+Frontend default URL:
 
-## Demo Notes
+```text
+http://localhost:5173
+```
 
-- Public signup creates `Member` accounts only
-- For demo use, create an admin manually in MongoDB or update one user record's `role` to `Admin`
-- Members only see projects where they have assigned tasks
+## Role behavior
 
-## API Routes
+- `Admin` can create, update, and delete projects
+- `Admin` can manage project members
+- `Admin` can create, assign, update, and delete tasks
+- `Member` can view assigned work
+- `Member` can update the status of their own tasks
+
+Public signup creates `Member` users. If you need an admin account for testing, update a user record manually in MongoDB.
+
+## API routes
 
 ### Auth
 
@@ -136,70 +150,83 @@ Frontend runs at `http://localhost:5173`.
 
 - `GET /api/users`
 
-## Railway Backend Deployment
+## Deployment
 
-### Backend service
+### Backend on Render
 
-1. Push the repo to GitHub
-2. In Railway, create a new project from GitHub
-3. Select this repository
-4. Configure the service root directory as `backend`
-5. Add these environment variables:
+Use these settings for the backend service:
+
+- Root Directory: `backend`
+- Build Command: `npm install`
+- Start Command: `npm start`
+
+Set these environment variables in Render:
 
 ```env
-PORT=5000
-MONGO_URI=your_production_mongodb_uri
-JWT_SECRET=your_production_jwt_secret
-CLIENT_URL=https://your-frontend-domain.com
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_strong_secret
+CLIENT_URL=https://your-frontend-domain.vercel.app
+ALLOWED_ORIGINS=https://your-frontend-domain.vercel.app
 ```
 
-6. Use the start command:
+Notes:
 
-```bash
-npm start
-```
-
-### Health check
+- Do not add `/login` or any route path inside `CLIENT_URL`
+- `ALLOWED_ORIGINS` can contain multiple comma-separated values
+- `PORT` is optional on Render because the platform injects it automatically
 
 After deployment, verify:
 
-- `GET /api/health`
-
-Example:
-
 ```text
-https://your-railway-app.up.railway.app/api/health
+https://your-render-service.onrender.com/
+https://your-render-service.onrender.com/api/health
 ```
 
-## Frontend Deployment
+### Frontend on Vercel
 
-Deploy `frontend` on Vercel, Netlify, or another static host.
+Use these settings for the frontend project:
 
-Set:
+- Root Directory: `frontend`
+- Framework Preset: `Vite`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+Set this environment variable in Vercel:
 
 ```env
-VITE_API_URL=https://your-railway-app.up.railway.app/api
+VITE_API_URL=https://your-render-service.onrender.com/api
 ```
 
-Then run build:
+Important:
 
-```bash
-cd frontend
-npm run build
-```
+- Include `/api` at the end of `VITE_API_URL`
+- Redeploy the frontend after changing environment variables
 
-## Recommended Next Improvements
+## Common deployment mistakes
 
-- Add an admin seed script
-- Add Joi or Zod validation
-- Add rate limiting and Helmet
-- Add pagination and search
+- `CLIENT_URL` set to `https://your-site.vercel.app/login` instead of the base domain
+- `VITE_API_URL` missing `/api`
+- Render root directory entered as `backend ` with an extra space
+- Frontend still using an old deployment after env changes
+- MongoDB Atlas network access not configured for the deployed backend
+
+## Security note
+
+Do not commit real secrets to this repository. Production credentials should only live in the deployment platform environment settings.
+
+If database credentials or JWT secrets were exposed during testing, rotate them before using the app publicly.
+
+## Current limitations
+
+- No automated test suite yet
+- No seed script for admin creation
+- Basic validation only
+- No rate limiting or helmet middleware yet
+
+## Roadmap
+
+- Add stronger request validation
+- Add admin seed tooling
 - Add automated tests
-- Add better token expiry handling on the frontend
-
-## Notes
-
-- Passwords are hashed with bcrypt
-- Backend follows MVC structure
-- All protected routes use JWT auth middleware
-- This repo is demo-ready, but not fully production-hardened yet
+- Improve auth/session handling UX
+- Add pagination and filtering for larger datasets
